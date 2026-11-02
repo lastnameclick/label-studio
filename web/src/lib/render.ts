@@ -58,7 +58,9 @@ export function renderBarcode(el: BarcodeElement, data: string): Raster {
   try {
     const canvas = document.createElement('canvas');
     bwipjs.toCanvas(canvas, opts as unknown as Parameters<typeof bwipjs.toCanvas>[1]);
-    r = { url: canvas.toDataURL(), w: canvas.width, h: canvas.height };
+    // bwip-js draws matrix symbologies at 2px per module per scale unit; ZPL magnification is 1 dot per module.
+    const half = el.symbology === 'qrcode' || el.symbology === 'datamatrix' || el.symbology === 'aztec' ? 2 : 1;
+    r = { url: canvas.toDataURL(), w: Math.round(canvas.width / half), h: Math.round(canvas.height / half) };
   } catch (e) {
     r = {
       url: '',
