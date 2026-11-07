@@ -18,6 +18,7 @@ Options:
 
 Other environment variables:
   SIZE_TOLERANCE_MM      Media size match tolerance (default 1.5)
+  DEFAULT_MEDIA_COLOR    Stock preferred for jobs without a colour (default white)
   STATUS_POLL_MS         Printer status poll interval (default 30000)
   PRINTER_TIMEOUT_MS     TCP connect/send timeout (default 8000)
   MAX_PRINT_ATTEMPTS     Attempts incl. failover (default 3)

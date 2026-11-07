@@ -2,6 +2,7 @@
 import type { Printer, PrinterStatus, RouteRequest, Template } from '../shared/types.ts';
 import { printers } from './db.ts';
 
+export const DEFAULT_COLOR = (process.env.DEFAULT_MEDIA_COLOR || 'white').toLowerCase();
 export const SIZE_TOLERANCE_MM = Number(process.env.SIZE_TOLERANCE_MM || 1.5);
 
 /** Latest known status per printer (populated by the status poller and by send failures). */
@@ -77,8 +78,12 @@ export function route(t: Template | null, req: RouteRequest = {}, exclude: strin
     const want = `${r.widthMm.toFixed(1)}×${r.heightMm.toFixed(1)}mm${r.color ? `, ${r.color}` : ''}${r.tags.length ? `, tags [${r.tags.join(', ')}]` : ''}`;
     return { printer: null, reason: `No available printer has matching media (${want})`, candidates };
   }
+  // Without a colour requirement, keep jobs on plain (white) stock so coloured rolls stay reserved for templates
+  // that ask for them; coloured printers are only a fallback.
+  const plain = (p: Printer) => (r.color || norm(p.media.color) === DEFAULT_COLOR ? 0 : 1);
   ok.sort(
     (a, b) =>
+      plain(a) - plain(b) ||
       b.priority - a.priority ||
       (queueDepth.get(a.id) ?? 0) - (queueDepth.get(b.id) ?? 0) ||
       (lastUsed.get(a.id) ?? 0) - (lastUsed.get(b.id) ?? 0),
