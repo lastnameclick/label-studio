@@ -1,0 +1,34 @@
+[Unit]
+Description=Zebra label designer, print server and REST API (ZPL)
+Documentation=file:///usr/local/share/doc/zebra-label/README.md
+After=network-online.target cups.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=zebralabel
+Group=zebralabel
+# lp: access to /dev/usb/lp* device nodes and CUPS queues
+SupplementaryGroups=lp
+EnvironmentFile=-/etc/zebra-label/zebra-label.env
+StateDirectory=zebra-label
+StateDirectoryMode=0750
+ExecStart=/usr/local/bin/zebra-label --data-dir ${STATE_DIRECTORY}
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+
+# Hardening (V8 needs W+X memory, so MemoryDenyWriteExecute must stay off)
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target
