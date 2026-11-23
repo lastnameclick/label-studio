@@ -1,0 +1,10 @@
+# /etc/udev/rules.d/99-label-printers.rules
+# Stable names + permissions for USB label printers used with the "device node" transport.
+# Kernel numbering (/dev/usb/lp0, lp1, ...) follows detection order and can swap between boots, which would send
+# jobs to the wrong label stock. Match each printer by serial instead:
+#   udevadm info -a -n /dev/usb/lp0 | grep -m1 'ATTRS{serial}'
+# then: sudo udevadm control --reload && sudo udevadm trigger
+# and use /dev/label/<name> as the printer's device path.
+#
+#SUBSYSTEM=="usbmisc", KERNEL=="lp*", ATTRS{serial}=="SERIAL-1", SYMLINK+="label/white",  GROUP="lp", MODE="0660"
+#SUBSYSTEM=="usbmisc", KERNEL=="lp*", ATTRS{serial}=="SERIAL-2", SYMLINK+="label/yellow", GROUP="lp", MODE="0660"

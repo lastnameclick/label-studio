@@ -77,7 +77,20 @@ export async function send(t: TransportConfig, zpl: string, jobId = 'job'): Prom
     case 'cups':
       return lpSend(t.queue, zpl);
     case 'device':
-      return fs.writeFile(t.path, zpl, { flag: 'a' });
+      try {
+        return await fs.writeFile(t.path, zpl, { flag: 'a' });
+      } catch (e) {
+        const code = (e as NodeJS.ErrnoException).code;
+        if (code === 'EACCES')
+          throw new Error(
+            `${t.path}: permission denied - the service user needs write access (usually group "lp"; see deploy/99-label-printers.rules)`,
+          );
+        if (code === 'ENOENT')
+          throw new Error(
+            `${t.path}: device not found - printer unplugged/off, or kernel renumbered it (use a udev symlink, see deploy/99-label-printers.rules)`,
+          );
+        throw e;
+      }
     case 'file': {
       const dir = spoolDir(t.dir);
       await fs.mkdir(dir, { recursive: true });
